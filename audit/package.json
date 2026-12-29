@@ -1,0 +1,10 @@
+{
+  "name": "odoo-audit",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@mandateops/audit": "0.7.36",
+    "@mandateops/cli": "0.7.36",
+    "@types/bun": "latest"
+  }
+}
