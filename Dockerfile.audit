@@ -1,0 +1,10 @@
+FROM odoo@sha256:08ac084129cd1c26b146134413815016f5f8e54a83e03a4df1f59d3c7c638e40
+USER root
+COPY addons/payment /mnt/extra-addons/payment
+COPY addons/payment_stripe /mnt/extra-addons/payment_stripe
+COPY audit/audit_bridge /mnt/extra-addons/audit_bridge
+COPY --chmod=755 audit/start-odoo.sh /usr/local/bin/start-odoo.sh
+RUN chown -R odoo:odoo /mnt/extra-addons
+USER odoo
+EXPOSE 8069
+ENTRYPOINT ["/usr/local/bin/start-odoo.sh"]

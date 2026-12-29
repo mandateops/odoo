@@ -1,0 +1,2 @@
+suite: cd audit && bun install --frozen-lockfile && bun test --timeout 300000
+stack: docker-compose.audit.yml

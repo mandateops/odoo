@@ -1,0 +1,5 @@
+*
+!addons/payment
+!addons/payment_stripe
+!audit/audit_bridge
+!audit/start-odoo.sh
