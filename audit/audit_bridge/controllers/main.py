@@ -114,7 +114,10 @@ class AuditBridgeController(http.Controller):
                 from odoo.addons.payment_stripe.controllers.main import StripeController
                 payment_data = {"reference": tx.reference}
                 StripeController._include_payment_intent_in_payment_data(confirmed, payment_data)
-                tx._record(payment_data)
+                if hasattr(tx, "_record"):
+                    tx._record(payment_data)
+                else:
+                    tx._process("stripe", payment_data)
             env.cr.commit()
             return _json_resp({
                 "id": tx.id,

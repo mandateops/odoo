@@ -78,20 +78,31 @@ function joinUrl(base: string, path: string) {
   return `${base.replace(/\/+$/, "")}${path}`;
 }
 
-async function postJson(url: string, body: Record<string, unknown>) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Connection: "close" },
-    body: JSON.stringify(body),
-  });
-  const text = await res.text();
-  let parsed: any = text;
-  try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    // keep raw text
+async function postJson(url: string, body: Record<string, unknown>, retries = 0) {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Connection: "close" },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+      let parsed: any = text;
+      try {
+        parsed = text ? JSON.parse(text) : null;
+      } catch {
+        // keep raw text
+      }
+      return { status: res.status, body: parsed };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
   }
-  return { status: res.status, body: parsed };
+  throw lastErr;
 }
 
 async function getJson(url: string) {
@@ -126,7 +137,7 @@ test(
           outcome: Outcome.ExactlyOneEffect,
         });
 
-        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: false });
+        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: false }, 2);
         if (setup.status !== 200) throw new Error(`setup failed: ${JSON.stringify(setup)}`);
 
         const charge = await postJson(joinUrl(app, "/audit/charge"), {
@@ -186,7 +197,7 @@ test(
           outcome: Outcome.ExactlyOneEffect,
         });
 
-        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: false });
+        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: false }, 2);
         if (setup.status !== 200) throw new Error(`setup failed: ${JSON.stringify(setup)}`);
 
         const charge = await postJson(joinUrl(app, "/audit/charge"), {
@@ -258,7 +269,7 @@ test(
           outcome: Outcome.ExactlyOneEffect,
         });
 
-        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: true });
+        const setup = await postJson(joinUrl(app, "/audit/setup"), { capture_manually: true }, 2);
         if (setup.status !== 200) throw new Error(`setup failed: ${JSON.stringify(setup)}`);
 
         const charge = await postJson(joinUrl(app, "/audit/charge"), {
